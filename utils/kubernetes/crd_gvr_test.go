@@ -27,15 +27,16 @@ func TestGetGVRForCustomResourcesHandlesMissingVersions(t *testing.T) {
 			want: &schema.GroupVersionResource{Group: "example.com", Resource: "widgets"},
 		},
 		{
-			name: "first version",
+			name: "preferred version",
 			crd: &CRDItem{Spec: Spec{
 				Group: "example.com",
 				Names: names{ResourceName: "widgets"},
 				Versions: []struct {
-					Name string `json:"name"`
+					Name   string `json:"name"`
+					Served *bool  `json:"served,omitempty"`
 				}{{Name: "v1beta1"}, {Name: "v1"}},
 			}},
-			want: &schema.GroupVersionResource{Group: "example.com", Version: "v1beta1", Resource: "widgets"},
+			want: &schema.GroupVersionResource{Group: "example.com", Version: "v1", Resource: "widgets"},
 		},
 	}
 	for _, tt := range tests {
@@ -93,7 +94,7 @@ func TestGetAllCustomResourcesInClusterSkipsUnaddressableCRDs(t *testing.T) {
 
 	want := []*schema.GroupVersionResource{
 		{Group: "example.com", Version: "v1", Resource: "widgets"},
-		{Group: "example.com", Version: "v1beta1", Resource: "sprockets"},
+		{Group: "example.com", Version: "v1", Resource: "sprockets"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("GetAllCustomResourcesInCluster() = %v, want %v", got, want)
